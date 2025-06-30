@@ -16,7 +16,7 @@ namespace AStar
 	{
 		int x, y;
 
-		bool operator == (const Vec2i& coordinates_);
+		const bool operator == (const Vec2i& coordinates_) const;
 	};
 
 	using uint = unsigned int;

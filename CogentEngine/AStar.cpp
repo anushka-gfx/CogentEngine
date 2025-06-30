@@ -3,9 +3,9 @@
 
 using namespace std::placeholders;
 
-bool AStar::Vec2i::operator == (const Vec2i& coordinates_)
+const bool AStar::Vec2i::operator == (const AStar::Vec2i& coordinates_) const
 {
-	return (x == coordinates_.x && y == coordinates_.y);
+    return (x == coordinates_.x && y == coordinates_.y);
 }
 
 AStar::Vec2i operator + (const AStar::Vec2i& left_, const AStar::Vec2i& right_)

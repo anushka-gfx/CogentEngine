@@ -1,7 +1,6 @@
 #pragma once
 #include "ThreadPool.h"
 #include "IJob.h"
-#include "DXCore.h"
 #include <DirectXMath.h>
 #include "AStar.h"
 
