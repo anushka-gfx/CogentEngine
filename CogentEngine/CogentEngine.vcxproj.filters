@@ -229,5 +229,11 @@
     <None Include="Common.hlsli">
       <Filter>Header Files\Shaders</Filter>
     </None>
+    <None Include="s2h_2D.hlsli">
+      <Filter>Header Files\Shaders</Filter>
+    </None>
+    <None Include="s2h_3D.hlsli">
+      <Filter>Header Files\Shaders</Filter>
+    </None>
   </ItemGroup>
 </Project>

@@ -572,6 +572,7 @@ void Game::OnResize()
 
 static bool sgbDoubleBounce = false;
 static bool sgbDrawRefractionEntity = false;
+static float timeDelay = 0.0f;
 void Game::Update(float deltaTime, float totalTime)
 {
 	// Quit if the escape key is pressed
@@ -579,21 +580,29 @@ void Game::Update(float deltaTime, float totalTime)
 		Quit();
 
 	camera->Update(deltaTime);
+	timeDelay += deltaTime;
 
-   if (GetAsyncKeyState(VK_F1))
-   {
-       sgbDrawRefractionEntity = !sgbDrawRefractionEntity;
-   }
-
-	if (GetAsyncKeyState(VK_TAB))
+	if (timeDelay > 0.3f)
 	{
-		sgbDoubleBounce = !sgbDoubleBounce;
+		if (GetAsyncKeyState(VK_F1))
+		{
+			sgbDrawRefractionEntity = !sgbDrawRefractionEntity;
+			timeDelay = 0.0f;
+		}
+
+		if (GetAsyncKeyState(VK_TAB))
+		{
+			sgbDoubleBounce = !sgbDoubleBounce;
+			timeDelay = 0.0f;
+		}
+
+		if (GetAsyncKeyState(VK_F2))
+		{
+			bBlurEnabled = !bBlurEnabled;
+			timeDelay = 0.0f;
+		}
 	}
 
-	if (GetAsyncKeyState(VK_F2))
-	{
-		bBlurEnabled = !bBlurEnabled;
-	}
 
 	// Scale-->Rotation-->Transform
 	// For reference, to place object in front of camera start with position: (-8.0f, 1.0f, 12.0f)

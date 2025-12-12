@@ -78,9 +78,10 @@ float4 main(VertexToPixel input) : SV_TARGET
 	
 	//S2H debug code
 	totalColor = Pixels.Sample(Sampler, input.uv);
-	ui.textColor.rgb = float3(1, 0, 0);
+	ui.textColor.rgb = float3(0, 0.7f, 0);
 	s2h_setScale(ui, 2.0);
 	s2h_printLF(ui);
+    s2h_printLF(ui);
 	printFloat4(ui, float4(cameraPos.xyz, 1));
 	s2h_printLF(ui);
 	s2h_printTxt(ui, _D, _R, _A, _W);
@@ -88,6 +89,7 @@ float4 main(VertexToPixel input) : SV_TARGET
 	s2h_printTxt(ui, _E, _N, _T, _I, _T, _Y);
 	s2h_checkBox(ui, drawRefractionEntity);
 	s2h_printLF(ui);
+    s2h_printLF(ui);
 	s2h_printTxt(ui, _D, _O, _U, _B, _L, _E);
 	s2h_printSpace(ui, 1);
 	s2h_printTxt(ui, _B, _O, _U, _N, _C, _E);

@@ -102,10 +102,11 @@ struct RefractionExternalData
 	XMFLOAT4X4 proj;
 	XMFLOAT4X4 projInv;
 	XMFLOAT3 cameraPosition;
-	bool doubleBounce;
-	bool drawEntity;
+	int32_t doubleBounce;
+	int32_t drawEntity;
 	float zNear;
 	float zFar;
+	float pad;
 };
 
 struct BlurExternalData
@@ -114,9 +115,11 @@ struct BlurExternalData
     float focusPlaneZ;
     float zFar;
     float zNear;
-	 XMFLOAT3 cameraPos;
-	 bool doubleBounce;
-	 bool drawRefractionEntity;
+	XMFLOAT3 cameraPos;
+	int32_t doubleBounce;
+	int32_t drawRefractionEntity;
+	XMFLOAT3 pad;
+
 };
 
 struct S2HExternalData
