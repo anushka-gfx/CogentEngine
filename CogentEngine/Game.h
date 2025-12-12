@@ -76,7 +76,7 @@ public:
 	void DrawEntity(Entity* entity, XMFLOAT3 position = XMFLOAT3(0, 0, 0));
 	void DrawTransparentEntity(Entity* entity, float blendAmount);
 	void DoubleBounceRefractionSetup(Entity* entity);
-	void DrawRefractionEntity(Entity* entity, Texture textureIn, Texture normal, Texture customDepth, bool doubleBounce);
+	void DrawRefractionEntity(Entity* entity, Texture textureIn, Texture normal, Texture customDepth, bool doubleBounce, bool drawEntity);
 	void DrawSky();
 	void DrawBlur(Texture texture);
 	void DrawTransparentEntities();
@@ -191,7 +191,7 @@ private:
 
 	ID3D12Resource* backfaceNormalResource;
 	D3D12_CPU_DESCRIPTOR_HANDLE backfaceNormalHandle;
-	
+
 	// default
 	Texture defaultDiffuse;
 	Texture defaultNormal;

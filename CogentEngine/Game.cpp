@@ -500,7 +500,7 @@ void Game::DoubleBounceRefractionSetup(Entity* entity)
 }
 
 
-void Game::DrawRefractionEntity(Entity* entity, Texture textureIn, Texture normal, Texture customDepth, bool doubleBounce)
+void Game::DrawRefractionEntity(Entity* entity, Texture textureIn, Texture normal, Texture customDepth, bool doubleBounce, bool drawEntity)
 {
 	// Copy Scene to texture
 	TransitionResourceToState(backBuffers[currentBackBufferIndex], D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
@@ -545,6 +545,7 @@ void Game::DrawRefractionEntity(Entity* entity, Texture textureIn, Texture norma
 	refractionData.projInv = camera->GetProjectionMatrixInverseTransposed();
 	refractionData.cameraPosition = camera->GetPosition();
 	refractionData.doubleBounce = doubleBounce;
+	refractionData.drawEntity = drawEntity;
 	refractionData.zFar = camera->GetFarZ();
 	refractionData.zNear = camera->GetNearZ();
 
@@ -570,6 +571,7 @@ void Game::OnResize()
 }
 
 static bool sgbDoubleBounce = false;
+static bool sgbDrawRefractionEntity = false;
 void Game::Update(float deltaTime, float totalTime)
 {
 	// Quit if the escape key is pressed
@@ -578,21 +580,19 @@ void Game::Update(float deltaTime, float totalTime)
 
 	camera->Update(deltaTime);
 
+   if (GetAsyncKeyState(VK_F1))
+   {
+       sgbDrawRefractionEntity = !sgbDrawRefractionEntity;
+   }
+
 	if (GetAsyncKeyState(VK_TAB))
 	{
-		sgbDoubleBounce = true;
+		sgbDoubleBounce = !sgbDoubleBounce;
 	}
-	else
+
+	if (GetAsyncKeyState(VK_F2))
 	{
-		sgbDoubleBounce = false;
-	}
-	if (GetAsyncKeyState(VK_SHIFT))
-	{
-		bBlurEnabled = true;
-	}
-	else
-	{
-		bBlurEnabled = false;
+		bBlurEnabled = !bBlurEnabled;
 	}
 
 	// Scale-->Rotation-->Transform
@@ -613,7 +613,7 @@ void Game::Update(float deltaTime, float totalTime)
 
 	e_buddhaStatue->SetScale(XMFLOAT3(5.f, 5.f, 5.f));
 	e_buddhaStatue->SetRotation(XMFLOAT3(0.0f, -120.0f, 0.0f));
-	e_buddhaStatue->SetPosition(XMFLOAT3(-10.0f, 2.0f, 20.0f));
+	e_buddhaStatue->SetPosition(XMFLOAT3(-20.0f, 2.0f, 12.0f));
 
 	e_sponza->SetScale(XMFLOAT3(0.02f, 0.02f, 0.02f));
 	e_sponza->SetPosition(XMFLOAT3(0, 0.0f, 10.0f));
@@ -832,7 +832,9 @@ void Game::Draw(float deltaTime, float totalTime)
 
 		// -- Draw Refraction Entities --
 		DoubleBounceRefractionSetup(e_buddhaStatue);
-		DrawRefractionEntity(e_buddhaStatue, refractionTexture, defaultNormal, customDepthTexture, sgbDoubleBounce);
+
+		if(sgbDrawRefractionEntity)
+		  DrawRefractionEntity(e_buddhaStatue, refractionTexture, defaultNormal, customDepthTexture, sgbDoubleBounce, sgbDrawRefractionEntity);
 
 		// -- Draw Post Process --
 		DrawBlur(backbufferTexture[currentBackBufferIndex]);
@@ -1071,24 +1073,26 @@ void Game::DrawBlur(Texture textureIn)
 	ibv.Format = DXGI_FORMAT_R32_UINT;
 	ibv.BufferLocation = 0;
 	ibv.SizeInBytes = 0;
+	commandList->IASetIndexBuffer(&ibv);
 
 	D3D12_VERTEX_BUFFER_VIEW vbv;
 	vbv.BufferLocation = 0;
 	vbv.SizeInBytes = 0;
 	vbv.StrideInBytes = 0;
 	commandList->IASetVertexBuffers(0, 0, &vbv);
-	commandList->IASetIndexBuffer(&ibv);
-	BlurExternalData blurData = {};
 
-	blurData.pixelHeight = float(1.f / (float)SCREEN_HEIGHT);
-	blurData.pixelWidth = float(1.f / (float)SCREEN_WIDTH);
+
+	BlurExternalData blurData = {};
 	blurData.blurAmount = 5.0f;
 	blurData.focusPlaneZ = 5;
 	blurData.zFar = 100.0f;
 	blurData.zNear = 0.1f;
+	blurData.cameraPos = camera->GetPosition();
+	blurData.doubleBounce = sgbDoubleBounce;
+	blurData.drawRefractionEntity = sgbDrawRefractionEntity;
 
 	frameManager.CopyData(&blurData, sizeof(BlurExternalData), blurCBV, currentBackBufferIndex);
-	commandList->SetGraphicsRootDescriptorTable(0, frameManager.GetGPUHandle(blurCBV.heapIndex, currentBackBufferIndex));
+	commandList->SetGraphicsRootDescriptorTable(1, frameManager.GetGPUHandle(blurCBV.heapIndex, currentBackBufferIndex));
 	commandList->SetGraphicsRootDescriptorTable(2, textureIn.GetGPUHandle());
 	commandList->DrawInstanced(4, 1, 0, 0);
 

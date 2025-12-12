@@ -96,18 +96,6 @@ struct QuadExternalData
 	XMFLOAT2 uv;
 };
 
-struct BlurExternalData
-{
-	float pixelWidth;
-	float pixelHeight;
-	float blurAmount;
-	float focusPlaneZ;
-	float zFar;
-	float zNear;
-	float pad0;
-	float pad1;
-};
-
 struct RefractionExternalData
 {
 	XMFLOAT4X4 view;
@@ -115,7 +103,28 @@ struct RefractionExternalData
 	XMFLOAT4X4 projInv;
 	XMFLOAT3 cameraPosition;
 	bool doubleBounce;
+	bool drawEntity;
 	float zNear;
 	float zFar;
-	XMFLOAT2 padding;
+};
+
+struct BlurExternalData
+{
+    float blurAmount;
+    float focusPlaneZ;
+    float zFar;
+    float zNear;
+	 XMFLOAT3 cameraPos;
+	 bool doubleBounce;
+	 bool drawRefractionEntity;
+};
+
+struct S2HExternalData
+{
+    XMFLOAT4X4 clipFromWorld;
+    XMFLOAT4X4 clipFromView;
+    XMFLOAT4X4 worldFromView;
+    XMFLOAT4X4 viewFromWorld;
+    XMFLOAT4X4 worldFromClip;
+    XMFLOAT3 cameraPosition;
 };

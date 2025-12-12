@@ -1,4 +1,4 @@
-
+#include "s2h_2D.hlsli"
 cbuffer externalData : register(b0)
 {
     float4x4 view;
@@ -6,9 +6,9 @@ cbuffer externalData : register(b0)
     float4x4 projInv;
     float3 cameraPosition;
     bool doubleBounce;
+    bool drawEntity;
     float nearZ;
     float farZ;
-    float2 padding;
 };
 
 
@@ -129,6 +129,18 @@ float4 main(VertexToPixel input) : SV_TARGET
 
 
     float3 output = ScenePixels.Sample(RefractSampler, input.screenUV + refrUV).rgb;
+	output *= float3(0.5f, 1, 1);
+	float width;
+	float height;
+	ScenePixels.GetDimensions(width, height);
+	float2 pxPos = input.uv * float2(width, height);
+	ContextGather ui;
+	s2h_init(ui, pxPos);
+	s2h_printLF(ui);
+	s2h_checkBox(ui, drawEntity);
+	s2h_printLF(ui);
+	s2h_checkBox(ui, doubleBounce);
+	output = output + ui.dstColor.rgb;
 	// Sample the pixels of the render target and return
     return float4(output, 1.f);
 }
